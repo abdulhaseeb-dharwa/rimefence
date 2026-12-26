@@ -1,0 +1,6 @@
+# Single-node lab cluster. Nothing here is reachable from outside.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: rimefence-lab
+nodes:
+  - role: control-plane

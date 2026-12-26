@@ -1,0 +1,14 @@
+name = "dataset-worker"
+description = "Parses uploaded datasets. Never runs a shell, never reads cluster or cloud credentials, never calls the metadata endpoint."
+never_run = ["sh", "bash", "dash", "ash", "zsh", "busybox", "nc", "ncat", "socat", "curl", "wget", "ssh", "kubectl"]
+never_open = [
+  "/var/run/secrets/**",
+  "/run/secrets/**",
+  "/root/.aws/**",
+  "/root/.kube/**",
+  "/root/.ssh/**",
+  "/root/.config/gcloud/**",
+  "/etc/shadow",
+]
+never_connect = ["169.254.169.254", "fd00:ec2::254"]
+per_run_dirs = ["/data/in", "/data/out", "/tmp"]

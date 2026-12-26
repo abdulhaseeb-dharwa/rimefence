@@ -1,0 +1,92 @@
+# Fake dataset pipeline: a worker that parses datasets and posts results
+# to a model registry, plus a feature store it never talks to normally.
+# No real credentials anywhere; egress outside the namespace is denied.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: rimefence-lab
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: no-egress-out, namespace: rimefence-lab}
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to: [{podSelector: {}}]
+    - to: [{namespaceSelector: {}, podSelector: {matchLabels: {k8s-app: kube-dns}}}]
+      ports: [{port: 53, protocol: UDP}]
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: lab-dummy-key, namespace: rimefence-lab}
+stringData: {lab-dummy-key: "not-a-real-key"}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: worker, namespace: rimefence-lab}
+data:
+  worker.py: |
+    import glob, json, time, urllib.request
+    while True:
+        rows = 0
+        for path in sorted(glob.glob("/data/in/*.jsonl")):
+            with open(path) as f:
+                rows += sum(1 for _ in f)
+        out = f"/data/out/result-{int(time.time())}.json"
+        with open(out, "w") as f:
+            json.dump({"rows": rows}, f)
+        try:
+            urllib.request.urlopen("http://model-registry:8080/", timeout=3).read()
+        except OSError:
+            pass
+        time.sleep(20)
+  batch.jsonl: |
+    {"text": "hello"}
+    {"text": "world"}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: dataset-worker, namespace: rimefence-lab}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: dataset-worker}}
+  template:
+    metadata:
+      labels: {app: dataset-worker, rimefence.io/prior: dataset-worker}
+    spec:
+      containers:
+        - name: worker
+          image: python:3.12-slim
+          command: ["python3", "/app/worker.py"]
+          volumeMounts:
+            - {name: app, mountPath: /app}
+            - {name: data-in, mountPath: /data/in}
+            - {name: data-out, mountPath: /data/out}
+            - {name: dummy, mountPath: /run/secrets/lab, readOnly: true}
+      volumes:
+        - {name: app, configMap: {name: worker, items: [{key: worker.py, path: worker.py}]}}
+        - {name: data-in, configMap: {name: worker, items: [{key: batch.jsonl, path: batch.jsonl}]}}
+        - {name: data-out, emptyDir: {}}
+        - {name: dummy, secret: {secretName: lab-dummy-key}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: model-registry, namespace: rimefence-lab}
+spec:
+  selector: {matchLabels: {app: model-registry}}
+  template:
+    metadata: {labels: {app: model-registry}}
+    spec:
+      containers:
+        - {name: registry, image: "python:3.12-slim", command: ["python3", "-m", "http.server", "8080"]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: model-registry, namespace: rimefence-lab}
+spec: {selector: {app: model-registry}, ports: [{port: 8080}]}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: feature-store, namespace: rimefence-lab}
+spec: {selector: {app: model-registry}, ports: [{port: 5000, targetPort: 8080}]}

@@ -1,0 +1,11 @@
+name = "model-loader"
+description = "Loads model weights for serving. Never runs a shell, never reads the Kubernetes service-account token, never calls the metadata endpoint."
+never_run = ["sh", "bash", "dash", "ash", "zsh", "busybox", "nc", "ncat", "socat", "ssh", "kubectl"]
+never_open = [
+  "/var/run/secrets/kubernetes.io/serviceaccount/**",
+  "/root/.kube/**",
+  "/root/.ssh/**",
+  "/etc/shadow",
+]
+never_connect = ["169.254.169.254", "fd00:ec2::254"]
+per_run_dirs = ["/models/cache", "/tmp"]
