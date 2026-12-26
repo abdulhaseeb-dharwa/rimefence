@@ -78,10 +78,10 @@ fn owner(pod: &PodMeta) -> (String, String) {
     if pod.workload.is_empty() {
         return ("Pod".into(), pod.pod_name.clone());
     }
-    if pod.workload_kind == "Job" {
-        if let Some(base) = cron_base(&pod.workload) {
-            return ("CronJob".into(), base.into());
-        }
+    if pod.workload_kind == "Job"
+        && let Some(base) = cron_base(&pod.workload)
+    {
+        return ("CronJob".into(), base.into());
     }
     (pod.workload_kind.clone(), pod.workload.clone())
 }
