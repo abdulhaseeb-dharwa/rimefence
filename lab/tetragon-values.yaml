@@ -1,0 +1,8 @@
+# Helm values for Tetragon in the lab (chart cilium/tetragon).
+tetragon:
+  # gRPC API the defender reads; reach it with kubectl port-forward.
+  grpc:
+    enabled: true
+    address: "localhost:54321"
+  # Needed for the namespaced tracing policy in policy.yaml.
+  enablePolicyFilter: true

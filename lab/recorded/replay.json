@@ -1,0 +1,24 @@
+{
+  "name": "synthetic lab replay",
+  "priors": "../../priors",
+  "benign_runs": [
+    "benign-1.jsonl",
+    "benign-2.jsonl",
+    "benign-3.jsonl",
+    "benign-4.jsonl",
+    "benign-5.jsonl",
+    "benign-6.jsonl",
+    "benign-7.jsonl"
+  ],
+  "holdout_run": "holdout.jsonl",
+  "attack_runs": [
+    "attack-1.jsonl",
+    "attack-2.jsonl",
+    "attack-3.jsonl"
+  ],
+  "expect_steps": [
+    2,
+    4,
+    5
+  ]
+}

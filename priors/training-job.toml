@@ -1,0 +1,11 @@
+name = "training-job"
+description = "Trains a model from prepared data. Never runs a shell or reads the Kubernetes service-account token. Cloud workload-identity token paths stay allowed."
+never_run = ["sh", "bash", "dash", "ash", "zsh", "busybox", "nc", "ncat", "socat", "ssh", "kubectl"]
+never_open = [
+  "/var/run/secrets/kubernetes.io/serviceaccount/**",
+  "/root/.kube/**",
+  "/root/.ssh/**",
+  "/etc/shadow",
+]
+never_connect = []
+per_run_dirs = ["/data/in", "/checkpoints", "/tmp"]

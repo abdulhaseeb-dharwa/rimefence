@@ -1,0 +1,32 @@
+[package]
+name = "rimefence-sensor"
+description = "rimefence sensor: reads Tetragon events over gRPC and maps them to core events."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+rimefence-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+prost = "0.14"
+tonic = "0.14"
+tonic-prost = "0.14"
+pbjson = "0.9"
+pbjson-types = "0.9"
+tokio-stream = "0.1"
+
+[build-dependencies]
+protox = "0.10"
+prost = "0.14"
+tonic-prost-build = "0.14"
+pbjson-build = "0.9"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
+tokio-stream = { version = "0.1", features = ["net"] }
+
+[lints]
+workspace = true
